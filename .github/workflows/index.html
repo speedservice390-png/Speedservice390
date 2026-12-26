@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Speed Service</title>
+  <meta name="description" content="Booking website for Speed Service, an Android-only mobile phone service center. Pick your Android brand, model, problem, and date, then send the booking on WhatsApp.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+  <style>
+    :root {
+      --bg: #edf0f3;
+      --surface: #ffffff;
+      --ink: #0c1726;
+      --muted: #475669;
+      --line: #c9d1da;
+      --accent: #d63d08;
+      --accent-ink: #ffffff;
+      --wa: #0e7a3e;
+      --wa-ink: #ffffff;
+      --field: #f6f8fa;
+      --err: #b3261e;
+      --font-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+      --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1119; --surface: #131c27; --ink: #e8edf2; --muted: #9aa8b8; --line: #26323f;
+        --accent: #ff6a2e; --accent-ink: #14100d; --wa: #2bc06a; --wa-ink: #07140c;
+        --field: #0f1721; --err: #ff8a80; color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1119; --surface: #131c27; --ink: #e8edf2; --muted: #9aa8b8; --line: #26323f;
+      --accent: #ff6a2e; --accent-ink: #14100d; --wa: #2bc06a; --wa-ink: #07140c;
+      --field: #0f1721; --err: #ff8a80; color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+    .wrap { max-width: 1120px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 18px; }
+    .brand { font-family: var(--font-display); font-stretch: 125%; font-weight: 800; font-size: 1.15rem; letter-spacing: .02em; text-transform: uppercase; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+    .brand i { display: inline-block; width: 12px; height: 22px; background: var(--accent); transform: skewX(-18deg); }
+    .chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); text-decoration: none; font-weight: 600; font-size: .9rem; }
+    .chip:hover { border-color: var(--wa); }
+
+    .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 40px; align-items: start; padding-block: 28px 56px; }
+    .hero > * { min-width: 0; }
+    .kicker { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0 0 14px; }
+    h1 { font-family: var(--font-display); font-stretch: 112%; font-weight: 850; font-size: clamp(2.5rem, 7.2vw, 5.2rem); line-height: .96; letter-spacing: -.02em; margin: 0 0 20px; text-wrap: balance; text-transform: uppercase; }
+    h1 span { color: var(--accent); }
+    .lead { font-size: 1.125rem; color: var(--muted); max-width: 34rem; margin: 0 0 24px; }
+    .only { display: inline-block; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 7px 12px; background: var(--ink); color: var(--bg); border-radius: 4px; margin-bottom: 26px; }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; max-width: 34rem; }
+    .steps li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; }
+    .steps b { font-family: var(--font-mono); font-size: .85rem; width: 34px; height: 34px; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 50%; }
+    .steps strong { display: block; line-height: 1.3; }
+    .steps span { color: var(--muted); font-size: .95rem; }
+
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 2px dashed var(--line); font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .card-head strong { color: var(--ink); }
+    form { padding: 18px; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .f { display: grid; gap: 6px; min-width: 0; }
+    .f.full { grid-column: 1 / -1; }
+    label { font-weight: 600; font-size: .9rem; }
+    label small { font-weight: 400; color: var(--muted); }
+    input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--field); border: 1.5px solid var(--line); border-radius: 6px; padding: 11px 12px; min-height: 46px; }
+    textarea { min-height: 76px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+    .f.bad input, .f.bad select { border-color: var(--err); }
+    .msg { color: var(--err); font-size: .82rem; min-height: 0; margin: 0; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 12px 20px; border: 0; border-radius: 6px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .btn-wa { background: var(--wa); color: var(--wa-ink); }
+    .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+    .btn:hover { filter: brightness(1.08); }
+    .submit { grid-column: 1 / -1; font-size: 1.05rem; }
+    .fine { grid-column: 1 / -1; margin: 0; font-size: .85rem; color: var(--muted); }
+
+    .sent { grid-column: 1 / -1; border: 1.5px solid var(--wa); border-radius: 8px; padding: 14px; display: grid; gap: 10px; }
+    .sent p { margin: 0; font-size: .95rem; }
+    .sent pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--font-mono); font-size: .8rem; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .band { border-top: 1px solid var(--line); }
+    .band .wrap { padding-block: 44px; }
+    h2 { font-family: var(--font-display); font-stretch: 108%; font-weight: 800; font-size: clamp(1.5rem, 3.4vw, 2.1rem); margin: 0 0 18px; text-transform: uppercase; letter-spacing: -.01em; text-wrap: balance; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .tags li { padding: 8px 14px; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; font-weight: 500; }
+    .contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .contact > div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; min-width: 0; }
+    .contact h3 { margin: 0 0 6px; font-size: 1rem; }
+    .contact p { margin: 0 0 14px; color: var(--muted); }
+    .num { font-family: var(--font-mono); font-weight: 700; font-size: 1.5rem; letter-spacing: .02em; display: block; margin-bottom: 14px; user-select: all; }
+    footer .wrap { padding-block: 24px 36px; color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); }
+
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 12px; }
+      .contact { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 520px) {
+      form { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="#top"><i></i>Speed Service</a>
+      <a class="chip" id="chan1" href="https://whatsapp.com/channel/0029VbEWZKOI1rcpyvaAbP2n" target="_blank" rel="noopener">WhatsApp channel</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="wrap hero">
+      <div>
+        <p class="kicker">Mobile service center</p>
+        <h1>Android repair, <span>done fast.</span></h1>
+        <p class="only">Android phones only</p>
+        <p class="lead">Pick your phone brand and the problem, choose a day, and send the booking to us on WhatsApp. Bring the phone to the service center on your day.</p>
+        <ol class="steps">
+          <li><b>1</b><div><strong>Fill the booking card</strong><span>Brand, model, problem and preferred day.</span></div></li>
+          <li><b>2</b><div><strong>Send it on WhatsApp</strong><span>The card opens WhatsApp with your details ready to send.</span></div></li>
+          <li><b>3</b><div><strong>Bring your phone</strong><span>We confirm the day on WhatsApp. Carry the charger and back up your photos first.</span></div></li>
+        </ol>
+      </div>
+
+      <div class="card" id="book">
+        <div class="card-head"><strong>Booking card</strong><span>Android service</span></div>
+        <form id="bookingForm" novalidate>
+          <div class="f full" data-f="name">
+            <label for="name">Your name</label>
+            <input id="name" name="name" autocomplete="name" placeholder="e.g. Arjun">
+            <p class="msg" role="alert"></p>
+          </div>
+          <div class="f full" data-f="phone">
+            <label for="phone">Your mobile number</label>
+            <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number">
+            <p class="msg" role="alert"></p>
+          </div>
+          <div class="f" data-f="brand">
+            <label for="brand">Phone brand</label>
+            <select id="brand" name="brand">
+              <option value="">Select brand</option>
+              <option>Samsung</option><option>Xiaomi</option><option>Redmi</option><option>POCO</option>
+              <option>Realme</option><option>OPPO</option><option>Vivo</option><option>iQOO</option>
+              <option>OnePlus</option><option>Motorola</option><option>Nothing</option><option>Google Pixel</option>
+              <option>Infinix</option><option>Tecno</option><option>Lava</option><option>Other Android brand</option>
+            </select>
+            <p class="msg" role="alert"></p>
+          </div>
+          <div class="f" data-f="model">
+            <label for="model">Model</label>
+            <input id="model" name="model" placeholder="e.g. Galaxy A34">
+            <p class="msg" role="alert"></p>
+          </div>
+          <div class="f full" data-f="issue">
+            <label for="issue">What is the problem?</label>
+            <select id="issue" name="issue">
+              <option value="">Select problem</option>
+              <option>Cracked or broken screen</option>
+              <option>Display or touch not working</option>
+              <option>Battery drains fast or swollen</option>
+              <option>Charging port or not charging</option>
+              <option>Phone not switching on</option>
+              <option>Software issue, hang or update problem</option>
+              <option>Water damage</option>
+              <option>Speaker, mic or earpiece</option>
+              <option>Camera problem</option>
+              <option>Network, SIM or Wi-Fi problem</option>
+              <option>Data backup or transfer</option>
+              <option>Other, I will explain in notes</option>
+            </select>
+            <p class="msg" role="alert"></p>
+          </div>
+          <div class="f" data-f="date">
+            <label for="date">Preferred day</label>
+            <input id="date" name="date" type="date">
+            <p class="msg" role="alert"></p>
+          </div>
+          <div class="f" data-f="slot">
+            <label for="slot">Preferred time</label>
+            <select id="slot" name="slot">
+              <option value="">Select time</option>
+              <option>Morning</option><option>Afternoon</option><option>Evening</option>
+            </select>
+            <p class="msg" role="alert"></p>
+          </div>
+          <div class="f full">
+            <label for="notes">Notes <small>(optional)</small></label>
+            <textarea id="notes" name="notes" placeholder="Anything we should know about the phone"></textarea>
+          </div>
+          <button class="btn btn-wa submit" type="submit">Book on WhatsApp</button>
+          <p class="fine">This opens WhatsApp with your details filled in. Your booking is only sent when you press send there.</p>
+          <div class="sent" id="sent" hidden>
+            <p id="sentText"><strong>Your message is ready.</strong> Press the button to open it in WhatsApp.</p>
+            <pre id="preview"></pre>
+            <div class="row">
+              <a class="btn btn-wa" id="waLink" href="#" target="_blank" rel="noopener">Open WhatsApp</a>
+              <button class="btn btn-ghost" type="button" id="copyBtn">Copy message</button>
+            </div>
+            <p>If WhatsApp does not open, copy the message and send it to <strong>7418359211</strong>.</p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2>Android problems we handle</h2>
+        <ul class="tags">
+          <li>Screen replacement</li><li>Battery</li><li>Charging port</li><li>Software and updates</li>
+          <li>Water damage</li><li>Speaker and mic</li><li>Camera</li><li>Network and SIM</li><li>Data backup</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2>Talk to us</h2>
+        <div class="contact">
+          <div>
+            <h3>Call or WhatsApp</h3>
+            <p>Our contact number for bookings and questions.</p>
+            <span class="num" id="numText">7418359211</span>
+            <div class="row">
+              <a class="btn btn-wa" id="waChat" href="https://wa.me/917418359211" target="_blank" rel="noopener">Chat on WhatsApp</a>
+              <a class="btn btn-ghost" href="tel:+917418359211">Call now</a>
+              <button class="btn btn-ghost" type="button" id="copyNum">Copy number</button>
+            </div>
+          </div>
+          <div>
+            <h3>WhatsApp channel</h3>
+            <p>Join the Speed Service channel for updates.</p>
+            <a class="btn btn-wa" id="chan2" href="https://whatsapp.com/channel/0029VbEWZKOI1rcpyvaAbP2n" target="_blank" rel="noopener">Join the channel</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">Speed Service. Android mobile phone service center. We do not service iPhones.</div>
+  </footer>
+
+  <script>
+    (function () {
+      var NUMBER = "917418359211";
+      var form = document.getElementById("bookingForm");
+      var sent = document.getElementById("sent");
+      var preview = document.getElementById("preview");
+      var waLink = document.getElementById("waLink");
+      var dateEl = document.getElementById("date");
+
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      var t = new Date();
+      dateEl.min = t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate());
+
+      function setErr(key, text) {
+        var box = form.querySelector('[data-f="' + key + '"]');
+        if (!box) return;
+        box.classList.toggle("bad", !!text);
+        box.querySelector(".msg").textContent = text || "";
+      }
+
+      function formatDate(v) {
+        var p = v.split("-");
+        var d = new Date(+p[0], +p[1] - 1, +p[2]);
+        return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      }
+
+      function copyText(text, btn) {
+        function done(ok) {
+          var old = btn.textContent;
+          btn.textContent = ok ? "Copied" : "Press and hold to copy";
+          setTimeout(function () { btn.textContent = old; }, 2000);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        } else {
+          done(false);
+        }
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var v = {
+          name: form.name.value.trim(),
+          phone: form.phone.value.replace(/[\s\-+]/g, "").replace(/^91(?=\d{10}$)/, ""),
+          brand: form.brand.value,
+          model: form.model.value.trim(),
+          issue: form.issue.value,
+          date: form.date.value,
+          slot: form.slot.value,
+          notes: form.notes.value.trim()
+        };
+        var ok = true;
+        function need(key, cond, text) { setErr(key, cond ? "" : text); if (!cond) ok = false; }
+        need("name", v.name.length > 0, "Enter your name.");
+        need("phone", /^[6-9]\d{9}$/.test(v.phone), "Enter a 10-digit mobile number.");
+        need("brand", !!v.brand, "Select your phone brand.");
+        need("model", v.model.length > 0, "Enter the phone model.");
+        need("issue", !!v.issue, "Select the problem.");
+        need("date", !!v.date && v.date >= dateEl.min, "Choose today or a later day.");
+        need("slot", !!v.slot, "Select a time.");
+        if (!ok) {
+          var first = form.querySelector(".bad input, .bad select");
+          if (first) first.focus();
+          return;
+        }
+        var lines = [
+          "Hello Speed Service, I want to book an Android phone service.",
+          "Name: " + v.name,
+          "Mobile: " + v.phone,
+          "Phone: " + v.brand + " " + v.model,
+          "Problem: " + v.issue,
+          "Preferred: " + formatDate(v.date) + ", " + v.slot
+        ];
+        if (v.notes) lines.push("Notes: " + v.notes);
+        var text = lines.join("\n");
+        var url = "https://wa.me/" + NUMBER + "?text=" + encodeURIComponent(text);
+        preview.textContent = text;
+        waLink.href = url;
+        sent.hidden = false;
+        sent.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        waLink.focus({ preventScroll: true });
+      });
+
+      document.getElementById("copyBtn").addEventListener("click", function () {
+        copyText(preview.textContent, this);
+      });
+      document.getElementById("copyNum").addEventListener("click", function () {
+        copyText("7418359211", this);
+      });
+
+      form.addEventListener("input", function (e) {
+        var box = e.target.closest("[data-f]");
+        if (box && box.classList.contains("bad")) setErr(box.getAttribute("data-f"), "");
+      });
+    })();
+  </script>
+</body>
+</html>
